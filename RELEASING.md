@@ -1,14 +1,16 @@
 # Releasing POKIE
 
-POKIE uses one shared version line for all four packages and a local, single-maintainer release
-process. No CI is required.
+POKIE uses a local, single-maintainer release process. Packages are versioned independently and
+only need a new release when that package itself changes. No CI is required.
 
 ## Version policy
 
-- `@fromstan/pokie-core`, `@fromstan/pokie-cli`, `@fromstan/pokie-studio` and `@fromstan/pokie`
-  share the same version.
-- The CLI and Studio depend on the exact core version.
-- The meta package depends on the exact CLI, Studio and core versions.
+- There is no shared-version requirement across `@fromstan/pokie-core`, `@fromstan/pokie-cli`,
+  `@fromstan/pokie-studio` and `@fromstan/pokie`.
+- Published `@fromstan/*` dependency ranges use caret ranges (`^`) so compatible fixes propagate
+  without republishing every wrapper.
+- Bump only the package that changed. Publishing the meta package is only necessary when its own
+  dependency ranges or wrapper metadata change.
 
 ## Before publishing
 
@@ -34,9 +36,9 @@ npm run test:e2e   # requires the Playwright Chromium install
 
 Core, CLI and Studio commit lockfiles. The CLI owns the Studio application/server layer; Studio depends on the CLI and contributes the browser UI.
 
-All four repositories consume published packages. After publishing core, bump the exact core
-dependency in the CLI (which also owns the Studio application/server layer), run its checks, publish
-it, then bump Studio's exact core and CLI dependencies before publishing Studio.
+All repositories consume published packages. When core changes, publish it first; compatible CLI and
+Studio releases can then pick it up through their caret ranges without being rebuilt for every core
+patch.
 
 ## Publish order
 
@@ -88,4 +90,4 @@ npm deprecate @fromstan/pokie-core@<version> "broken release; use <fixed version
 ```
 
 Do not move tags or delete published versions. The meta package can be rolled back independently by
-deprecating it and publishing a version that pins the previous core/CLI/Studio releases.
+deprecating it and publishing a version whose dependency ranges select the previous releases.
